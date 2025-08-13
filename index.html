@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Recruitment AI Evaluator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0; padding: 0;
+        background: #f4f6f8;
+    }
+    .container {
+        max-width: 800px;
+        margin: 20px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+        text-align: center;
+        color: #333;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 12px;
+        display: block;
+    }
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 6px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    button {
+        background: #007bff;
+        color: white;
+        padding: 14px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+    }
+    button:hover {
+        background: #0056b3;
+    }
+    .result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 1.2em;
+        text-align: center;
+    }
+    .A { background: #d4edda; color: #155724; }
+    .B { background: #fff3cd; color: #856404; }
+    .C { background: #f8d7da; color: #721c24; }
+
+    /* Make UI adapt to small screens */
+    @media (max-width: 600px) {
+        .container {
+            margin: 10px;
+            padding: 15px;
+        }
+        input, select, button {
+            font-size: 14px;
+            padding: 10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Faculty Recruitment AI Evaluator</h1>
+    
+    <label>Years of Experience:</label>
+    <input type="number" id="experience" min="0" inputmode="numeric">
+
+    <label>Educational Qualification:</label>
+    <select id="qualification">
+        <option value="">Select</option>
+        <option value="PhD">PhD</option>
+        <option value="Masters">Masters</option>
+    </select>
+
+    <label>Number of Scopus/WoS Publications:</label>
+    <input type="number" id="publications" min="0" inputmode="numeric">
+
+    <label>Number of Patents:</label>
+    <input type="number" id="patents" min="0" inputmode="numeric">
+
+    <label>Monthly Salary :</label>
+    <input type="number" id="salary" min="0" inputmode="numeric">
+
+    <label>Specialization:</label>
+    <input type="text" id="specialization">
+
+    <button onclick="evaluateCandidate()">Evaluate Initial Recommendation</button>
+
+    <div id="initialResult" class="result"></div>
+
+    <hr>
+
+    <h2>Demo Class & Interview Evaluation</h2>
+
+    <label>Demo Class Rating (1 to 10):</label>
+    <input type="number" id="demoRating" min="1" max="10" inputmode="numeric">
+
+    <label>Interview Rating (1 to 10):</label>
+    <input type="number" id="interviewRating" min="1" max="10" inputmode="numeric">
+
+    <button onclick="finalEvaluation()">Calculate Final Recommendation</button>
+
+    <div id="finalResult" class="result"></div>
+</div>
+
+<script>
+function evaluateCandidate() {
+    let exp = parseInt(document.getElementById("experience").value) || 0;
+    let qual = document.getElementById("qualification").value;
+    let pubs = parseInt(document.getElementById("publications").value) || 0;
+    let patents = parseInt(document.getElementById("patents").value) || 0;
+
+    if (!qual) {
+        document.getElementById("initialResult").className = "result C";
+        document.getElementById("initialResult").textContent = "? Please select a valid qualification (PhD or Masters).";
+        return;
+    }
+
+    let expScore = Math.min(exp * 5, 50);
+    let pubScore = Math.min(pubs * 5, 50);
+
+    let baseScore = Math.max(expScore, pubScore) + (Math.min(expScore, pubScore) * 0.5);
+    let patentBonus = Math.min(patents * 5, 15);
+
+    let totalScore = baseScore + patentBonus;
+
+    let level = "C";
+    if (totalScore >= 80) {
+        level = "A";
+    } else if (totalScore >= 55) {
+        level = "B";
+    }
+
+    let resultDiv = document.getElementById("initialResult");
+    resultDiv.className = "result " + level;
+    resultDiv.textContent = `Initial Recommendation: Level ${level}`;
+}
+
+function finalEvaluation() {
+    let demo = parseInt(document.getElementById("demoRating").value) || 0;
+    let interview = parseInt(document.getElementById("interviewRating").value) || 0;
+
+    let initialText = document.getElementById("initialResult").textContent;
+    let initialLevel = initialText.includes("Level") ? initialText.split("Level ")[1].charAt(0) : "C";
+
+    let avgRating = (demo + interview) / 2;
+
+    let finalLevel = initialLevel;
+    if (avgRating >= 8) {
+        finalLevel = "A";
+    } else if (avgRating >= 5) {
+        if (initialLevel === "C") finalLevel = "B";
+    } else {
+        finalLevel = "C";
+    }
+
+    let finalDiv = document.getElementById("finalResult");
+    finalDiv.className = "result " + finalLevel;
+    finalDiv.textContent = `Final Recommendation: Level ${finalLevel}`;
+}
+</script>
+
+</body>
+</html>
